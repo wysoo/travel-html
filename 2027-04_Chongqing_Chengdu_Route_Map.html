@@ -658,7 +658,7 @@
         <p>城市标签展示相关日期的路线，选择日期卡片后地图只显示当天路线。线路为顺序示意，直线连接不代表实际道路；距离为代表性地图点之间的估算，重庆步行会受坡道、台阶和入口影响。交通时间不含游览时间，清明、晚高峰、下雨和叫车等待会延长行程。住宿、车站及机场坐标待定。</p>
         <p>4月5日是清明假期最后一天，重庆至九寨沟为长途转场。去程经成都东与黄龙九寨站，再搭约2小时接驳至漳扎镇；接驳车次与高铁必须留出缓冲。</p>
         <p>建议游览时长只计算景点内停留，不含往返交通、排队与用餐。票价为当前参考，2027价格和开放安排需复核；九寨沟2026年4月旺季参考为门票¥190＋观光车¥90，另有自愿保险¥10。</p>
-        <p>图层菜单现有可直接切换的免费样式：Standard、Humanitarian、CyclOSM、Transport Map（ÖPNVKarte）。OSM 页面中的 Thunderforest Cycle／Transport、Tracestrack Topo 和 MapTiler 样式有各自的免费额度或许可条件；其中部分需要 API key，Shortbread／MapTiler OMT 还需要矢量地图渲染支持。</p>
+        <p>地图使用 Humanitarian · light 底图。</p>
         <div class="legend-line">
           <span class="legend-item"><span class="legend-dash"></span>跨城交通示意（直线，非实际铁路／公路走向）</span>
         </div>
@@ -842,32 +842,11 @@ const BOUNDS = {
   all: [[29.503, 103.683], [33.260, 106.596]]
 };
 
-const map = L.map('map', { scrollWheelZoom: true, zoomControl: true });
-const standardLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors'
-});
+const map = L.map('map', { scrollWheelZoom: true, zoomControl: true, attributionControl: false });
 const humanitarianLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors · Humanitarian style by <a href="https://www.hotosm.org/">HOT</a> · Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
+  attribution: ''
 }).addTo(map);
-const cycleOSMLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  subdomains: 'abc',
-  attribution: '&copy; OpenStreetMap contributors · <a href="https://www.cyclosm.org/">CyclOSM</a> · Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
-});
-const transportLayer = L.tileLayer('https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png', {
-  maxZoom: 18,
-  attribution: '&copy; OpenStreetMap contributors · Transport map tiles by <a href="https://memomaps.de/">MeMoMaps / ÖPNVKarte</a>'
-});
-
-L.control.layers({
-  'Transport Map · ÖPNVKarte': transportLayer,
-  'CyclOSM · cycling': cycleOSMLayer,
-  'Humanitarian · light': humanitarianLayer,
-  'Standard · OpenStreetMap': standardLayer
-}, null, { position: 'bottomright', collapsed: true }).addTo(map);
-
 // Dashed cross-city HSR indicator line (city center schematic)
 const intercityLine = L.polyline([[29.503, 106.457], [30.630, 104.084], [32.811, 103.683], [33.260, 103.918]], {
   color: '#2e7788',
