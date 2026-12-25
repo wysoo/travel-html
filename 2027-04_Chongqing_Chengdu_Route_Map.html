@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重庆 · 成都行程地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-hover: #fbfaf7;
+    --ink: #1a211e;
+    --ink-secondary: #535d58;
+    --ink-muted: #78827d;
+    --border: #e5e2d9;
+    --border-strong: #c8c4b8;
+    --accent: #1d443d;
+    --accent-soft: #edf3f1;
+    --shadow-sm: 0 1px 2px rgba(26, 33, 30, 0.04);
+    --shadow-md: 0 6px 20px rgba(26, 33, 30, 0.09);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(350px, 420px) 1fr;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .side {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .side-header {
+    padding: 24px 22px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .side-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .date-range {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .city-tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 3px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .city-tab {
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .city-tab:hover {
+    color: var(--ink);
+  }
+
+  .city-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .side-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 28px;
+  }
+
+  .side-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .side-scroll::-webkit-scrollbar-thumb {
+    background: #d5d2c9;
+    border-radius: 99px;
+  }
+
+  /* Day Cards */
+  .day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    padding: 15px 16px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    outline: none;
+  }
+
+  .day:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+
+  .day:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .day.active {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .day.is-hidden {
+    display: none;
+  }
+
+  .day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .day-head-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .day-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .day-date {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Stops list */
+  .stops {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stop {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 6px 8px;
+    margin: 0 -8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+    outline: none;
+  }
+
+  .stop:hover {
+    background: var(--bg);
+  }
+
+  .stop:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .stop.selected {
+    background: var(--accent-soft);
+  }
+
+  .leg {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 3px 8px;
+    margin: 0 -8px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .leg-rail {
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    min-height: 20px;
+  }
+
+  .leg-rail::before {
+    content: "";
+    width: 1px;
+    height: 100%;
+    border-left: 1.5px dashed var(--border-strong);
+  }
+
+  .leg-info {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+  }
+
+  .leg-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink-secondary);
+    font-weight: 500;
+    font-size: 11px;
+  }
+
+  .leg-meta {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stop-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .stop-body {
+    min-width: 0;
+  }
+
+  .stop-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .stop-en {
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-left: 5px;
+  }
+
+  .stop-note {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+  }
+
+  .transit {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .transit.no-stops {
+    margin-top: 0;
+    padding-top: 2px;
+    border-top: 0;
+  }
+
+  /* Notes section */
+  .route-notes {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .route-notes h3 {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .route-notes p {
+    margin: 0 0 8px;
+  }
+
+  .route-notes p:last-child {
+    margin-bottom: 0;
+  }
+
+  .legend-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dash {
+    width: 16px;
+    height: 0;
+    border-top: 2px dashed #2e7788;
+  }
+
+  /* Map */
+  .mapbox {
+    position: relative;
+    height: 100%;
+    min-height: 400px;
+    background: #eceae3;
+  }
+
+  #map {
+    height: 100%;
+    width: 100%;
+  }
+
+  /* Subtle desaturation so route lines and markers read cleanly */
+  .leaflet-tile-pane {
+    filter: saturate(0.72) contrast(0.96) brightness(1.02);
+  }
+
+  .map-controls {
+    position: absolute;
+    z-index: 500;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    gap: 3px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .map-controls button {
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    padding: 7px 13px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.14s, color 0.14s;
+  }
+
+  .map-controls button:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .map-controls button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Custom Leaflet markers & popups */
+  .pin {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    transition: transform 0.14s ease;
+  }
+
+  .pin:hover {
+    transform: scale(1.12);
+  }
+
+  .leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    padding: 0;
+    font-family: var(--font);
+    color: var(--ink);
+  }
+
+  .leaflet-popup-content {
+    margin: 12px 14px;
+    line-height: 1.5;
+    min-width: 190px;
+  }
+
+  .popup-meta {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+  }
+
+  .popup-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .popup-en {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    margin-bottom: 4px;
+  }
+
+  .popup-note {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .popup-coords {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .leaflet-control-zoom {
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    box-shadow: var(--shadow-md) !important;
+  }
+
+  .leaflet-control-zoom a {
+    color: var(--ink) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom-color: var(--border) !important;
+  }
+
+  .leaflet-control-zoom a:hover {
+    background: var(--bg) !important;
+  }
+
+  /* Mobile layout */
+  @media (max-width: 780px) {
+    .app {
+      height: auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+
+    .mapbox {
+      height: 52vh;
+      min-height: 340px;
+      order: 0;
+    }
+
+    .side {
+      order: 1;
+      height: auto;
+      border-right: 0;
+      border-top: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    .side-header {
+      padding: 18px 16px 14px;
+    }
+
+    .side-scroll {
+      overflow: visible;
+      padding: 14px 14px 32px;
+    }
+
+    .map-controls {
+      top: 12px;
+      right: 12px;
+    }
+
+    .map-controls button {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header class="side-header">
+      <div class="title-row">
+        <h1>重庆 · 成都行程地图</h1>
+        <span class="date-range">2027年4月2–10日</span>
+      </div>
+      <p class="subtitle">选择一天查看该日景点和路线；地图只显示当前选择，避免路线重叠。</p>
+      <div class="city-tabs" role="tablist" aria-label="筛选城市">
+        <button type="button" class="city-tab active" data-filter="all" role="tab" aria-selected="true">全部行程</button>
+        <button type="button" class="city-tab" data-filter="cq" role="tab" aria-selected="false">重庆 · 4/2–5</button>
+        <button type="button" class="city-tab" data-filter="cd" role="tab" aria-selected="false">成都 · 4/6–9</button>
+      </div>
+    </header>
+
+    <div class="side-scroll">
+      <div id="days"></div>
+
+      <section class="route-notes">
+        <h3>路线说明</h3>
+        <p>地图只显示当前选中日的景点和路线。线路为顺序示意，直线连接不代表实际道路；距离为代表性地图点之间的估算，重庆步行会受坡道、台阶和入口影响。交通时间不含游览时间，清明、晚高峰、下雨和叫车等待会延长行程。住宿、车站及机场坐标待定。</p>
+        <p>4月5日重庆安排偏满，缆车排队久或体力不足时，建议略过缆车，直接前往龙门浩／下浩里和南滨路。</p>
+        <p>图层菜单现有可直接切换的免费样式：Standard、Humanitarian、CyclOSM、Transport Map（ÖPNVKarte）。OSM 页面中的 Thunderforest Cycle／Transport、Tracestrack Topo 和 MapTiler 样式有各自的免费额度或许可条件；其中部分需要 API key，Shortbread／MapTiler OMT 还需要矢量地图渲染支持。</p>
+        <div class="legend-line">
+          <span class="legend-item"><span class="legend-dash"></span>跨城高铁示意（站点坐标待补）</span>
+        </div>
+        <p style="margin-top:8px;"><b>交通标识：</b>🚶步行　🚇地铁　🚄高铁　🚕打车／网约车　❔待确认</p>
+      </section>
+    </div>
+  </aside>
+
+  <main class="mapbox">
+    <div id="map"></div>
+    <div class="map-controls" aria-label="地图视角切换">
+      <button type="button" id="btn-cq" class="active">重庆</button>
+      <button type="button" id="btn-cd">成都</button>
+      <button type="button" id="btn-all">全览</button>
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const days = [
+  {
+    date: '4/2 · 周五',
+    region: 'cq',
+    city: '重庆｜抵达日',
+    color: '#6e8275',
+    stops: [
+      ['解放碑', 'Jiefangbei', 29.558, 106.577, '可选短逛；抵达时间待确认']
+    ],
+    legs: [],
+    transit: '机场 → 市中心酒店：公路约25–30公里；地铁约45–75分钟，两辆网约车约30–60分钟（受酒店位置、交通影响）。'
+  },
+  {
+    date: '4/3 · 周六',
+    region: 'cq',
+    city: '重庆｜中央半岛',
+    color: '#d45d47',
+    stops: [
+      ['解放碑', 'Jiefangbei', 29.558, 106.577, '午前；周边午餐'],
+      ['洪崖洞', 'Hongya Cave', 29.563, 106.573, '晚间；建议留时间应对人流'],
+      ['千厮门大桥观景点', 'Qiansimen Bridge', 29.566, 106.572, '江边／桥边观景；确认可用入口']
+    ],
+    legs: [
+      { mode: '🚶 步行', detail: '约0.8–1.2公里 · 15–25分钟' },
+      { mode: '🚶 步行', detail: '约0.5–1公里 · 10–20分钟' }
+    ],
+    transit: '两段步行加拍照约1–1.5小时；节假日排队另计。距离为估算步行路线。'
+  },
+  {
+    date: '4/4 · 周日',
+    region: 'cq',
+    city: '重庆｜李子坝与鹅岭',
+    color: '#c98e2c',
+    stops: [
+      ['李子坝站', 'Liziba', 29.551, 106.535, '单轨穿楼观景点'],
+      ['鹅岭公园', 'Eling Park', 29.552, 106.526, '俯瞰城市'],
+      ['贰厂文创公园', 'TESTBED2', 29.553, 106.520, '咖啡／休息'],
+      ['南山一棵树观景台（可选）', 'Nanshan One Tree', 29.535, 106.596, '天气好且有体力再去']
+    ],
+    legs: [
+      { mode: '🚕 打车', detail: '约1.5–2.5公里 · 10–20分钟' },
+      { mode: '🚶 步行（陡坡）', detail: '约0.8–1.2公里 · 10–20分钟' },
+      { mode: '🚕 打车（可选）', detail: '约8–12公里 · 单程30–45分钟' }
+    ],
+    transit: '市中心 → 李子坝：约5–8公里；地铁2号线约15–30分钟。'
+  },
+  {
+    date: '4/5 · 周一',
+    region: 'cq',
+    city: '重庆｜老街与南岸',
+    color: '#885da0',
+    stops: [
+      ['十八梯', 'Shibati', 29.553, 106.571, ''],
+      ['山城巷', 'Shancheng Trail', 29.548, 106.568, '可只走较短路段'],
+      ['长江索道北站附近', 'Yangtze River Cableway', 29.557, 106.581, '排队／运营情况需临近确认'],
+      ['龙门浩老街／下浩里', 'Longmenhao / Xiahaoli', 29.557, 106.590, '南岸老街'],
+      ['南滨路', 'Nanbin Road', 29.548, 106.580, '晚餐／江景']
+    ],
+    legs: [
+      { mode: '🚶 步行（阶梯坡路）', detail: '约0.8–1.2公里 · 15–25分钟' },
+      { mode: '🚕 打车', detail: '约2–3公里 · 10–20分钟（索道排队20–60分钟+）' },
+      { mode: '🚡 索道过江＋步行/打车', detail: '过江约1.2公里；南岸至老街约1–1.5公里（步行10–20分钟／打车5–15分钟）' },
+      { mode: '🚕 打车', detail: '约1.5–4公里 · 10–25分钟' }
+    ],
+    transit: '回市中心酒店打车约20–40分钟。清明人多时留余量；当天较满，可跳过索道。'
+  },
+  {
+    date: '4/6 · 周二',
+    region: 'transit',
+    city: '重庆 → 成都',
+    color: '#2e7788',
+    stops: [],
+    legs: [],
+    transit: '重庆—成都铁路约300公里；高铁依车次和车站约1–3小时。另预留进站30–45分钟、酒店与车站之间约20–45分钟。具体车站／车次待定。春熙路／IFS／太古里／大慈寺之间步行约5–15分钟。'
+  },
+  {
+    date: '4/7 · 周三',
+    region: 'cd',
+    city: '成都｜熊猫与东郊',
+    color: '#467e55',
+    stops: [
+      ['成都大熊猫繁育研究基地', 'Panda Base', 30.736, 104.144, '早上去；建议提前预约'],
+      ['东郊记忆', 'Eastern Suburb Memory', 30.671, 104.115, '短逛；累了可取消']
+    ],
+    legs: [
+      { mode: '🚕 打车', detail: '公路约9–12公里 · 25–40分钟' }
+    ],
+    transit: '市中心 → 熊猫基地：公路约12–16公里；打车30–50分钟，地铁＋接驳45–75分钟。园内建议安排3–4小时。'
+  },
+  {
+    date: '4/8 · 周四',
+    region: 'cd',
+    city: '成都｜寺院、公园与宽窄巷子',
+    color: '#4169ad',
+    stops: [
+      ['文殊院／文殊坊', 'Wenshu Monastery', 30.675, 104.028, ''],
+      ['人民公园', 'People’s Park', 30.6595, 104.0549, '喝茶休息'],
+      ['宽窄巷子', 'Kuanzhai Alley', 30.663, 104.061, ''],
+      ['川剧变脸（场馆待选）', 'Sichuan Opera', 30.660, 104.063, '此点仅作市中心示意，实际场馆坐标待确认']
+    ],
+    legs: [
+      { mode: '🚕 打车 / 🚶 步行', detail: '打车约3.5–5公里（15–25分钟）；步行40–50分钟' },
+      { mode: '🚶 步行 / 🚇 地铁', detail: '约1–1.5公里 · 步行15–20分钟（地铁/打车10–15分钟）' },
+      { mode: '🚕 打车（待选场馆）', detail: '市中心约10–25分钟' }
+    ],
+    transit: '具体剧场位置选定后，再确认末段准确距离与时间。'
+  },
+  {
+    date: '4/9 · 周五',
+    region: 'cd',
+    city: '成都｜市中心与锦里',
+    color: '#ad5679',
+    stops: [
+      ['天府广场', 'Tianfu Square', 30.660, 104.063, ''],
+      ['锦里古街', 'Jinli Ancient Street', 30.645, 104.052, ''],
+      ['春熙路／IFS／太古里', 'Chunxi / IFS / Taikoo Li', 30.657, 104.083, '若4/6没逛成，再作为晚间短逛'],
+      ['大慈寺', 'Daci Temple', 30.657, 104.081, '与太古里相邻']
+    ],
+    legs: [
+      { mode: '🚕 打车 / 🚇 地铁', detail: '约2.5–3.5公里 · 打车10–20分钟（地铁+步行25–35分钟）' },
+      { mode: '🚕 打车', detail: '约4–5公里 · 15–25分钟' },
+      { mode: '🚶 步行', detail: '相邻 · 约3–5分钟' }
+    ],
+    transit: '锦里 → 春熙／太古里也可先回酒店休息再出门。'
+  }
+];
+
+const BOUNDS = {
+  cq: [[29.535, 106.520], [29.566, 106.596]],
+  cd: [[30.645, 104.028], [30.736, 104.144]],
+  all: [[29.535, 104.028], [30.736, 106.596]]
+};
+
+const map = L.map('map', { scrollWheelZoom: true, zoomControl: true });
+const standardLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+});
+const humanitarianLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors · Humanitarian style by <a href="https://www.hotosm.org/">HOT</a> · Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
+}).addTo(map);
+const cycleOSMLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  subdomains: 'abc',
+  attribution: '&copy; OpenStreetMap contributors · <a href="https://www.cyclosm.org/">CyclOSM</a> · Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
+});
+const transportLayer = L.tileLayer('https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png', {
+  maxZoom: 18,
+  attribution: '&copy; OpenStreetMap contributors · Transport map tiles by <a href="https://memomaps.de/">MeMoMaps / ÖPNVKarte</a>'
+});
+
+L.control.layers({
+  'Transport Map · ÖPNVKarte': transportLayer,
+  'CyclOSM · cycling': cycleOSMLayer,
+  'Humanitarian · light': humanitarianLayer,
+  'Standard · OpenStreetMap': standardLayer
+}, null, { position: 'bottomright', collapsed: true }).addTo(map);
+
+// Dashed cross-city HSR indicator line (city center schematic)
+const intercityLine = L.polyline([[29.558, 106.577], [30.660, 104.063]], {
+  color: '#2e7788',
+  weight: 2,
+  opacity: 0.55,
+  dashArray: '7 7'
+});
+
+const daysEl = document.getElementById('days');
+const cards = [];
+const dayLayers = [];
+const stopMarkers = [];
+
+days.forEach((d, di) => {
+  const card = document.createElement('section');
+  card.className = 'day';
+  card.tabIndex = 0;
+  card.dataset.region = d.region;
+
+  const head = document.createElement('div');
+  head.className = 'day-head';
+
+  const headLeft = document.createElement('div');
+  headLeft.className = 'day-head-left';
+  headLeft.innerHTML = `<span class="dot" style="background:${d.color}"></span><h2 class="day-title">${d.city}</h2>`;
+
+  const dateEl = document.createElement('span');
+  dateEl.className = 'day-date';
+  dateEl.textContent = d.date;
+
+  head.append(headLeft, dateEl);
+  card.append(head);
+
+  if (d.stops.length) {
+    const ul = document.createElement('ol');
+    ul.className = 'stops';
+    d.stops.forEach((s, si) => {
+      const li = document.createElement('li');
+      li.className = 'stop';
+      li.tabIndex = 0;
+      li.innerHTML = `
+        <span class="stop-num" style="background:${d.color}">${si + 1}</span>
+        <div class="stop-body">
+          <div class="stop-name">${s[0]}<span class="stop-en">${s[1]}</span></div>
+          ${s[4] ? `<div class="stop-note">${s[4]}</div>` : ''}
+        </div>
+      `;
+      li.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusStop(di, si);
+      });
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          focusStop(di, si);
+        }
+      });
+      ul.append(li);
+
+      if (si < d.stops.length - 1 && d.legs && d.legs[si]) {
+        const legData = d.legs[si];
+        const leg = document.createElement('li');
+        leg.className = 'leg';
+        leg.innerHTML = `
+          <span class="leg-rail" aria-hidden="true"></span>
+          <div class="leg-info">
+            <span class="leg-mode">${legData.mode}</span>
+            <span class="leg-meta">${legData.detail}</span>
+          </div>
+        `;
+        ul.append(leg);
+      }
+    });
+    card.append(ul);
+  }
+
+  const transit = document.createElement('div');
+  transit.className = d.stops.length ? 'transit' : 'transit no-stops';
+  transit.textContent = d.transit;
+  card.append(transit);
+
+  card.addEventListener('click', () => focusDay(di));
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      focusDay(di);
+    }
+  });
+
+  daysEl.append(card);
+  cards.push(card);
+
+  const layer = L.featureGroup();
+  const markers = [];
+
+  if (d.stops.length) {
+    const pts = d.stops.map((s) => [s[2], s[3]]);
+    L.polyline(pts, {
+      color: d.color,
+      weight: 3,
+      opacity: 0.85,
+      lineJoin: 'round',
+      lineCap: 'round'
+    }).addTo(layer);
+
+    d.stops.forEach((s, si) => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin" style="background:${d.color}">${si + 1}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14]
+      });
+      const marker = L.marker([s[2], s[3]], { icon }).addTo(layer);
+      marker.bindPopup(`
+        <div class="popup-meta">${d.date} · 第 ${si + 1} 站</div>
+        <div class="popup-title">${s[0]}</div>
+        <div class="popup-en">${s[1]}</div>
+        ${s[4] ? `<div class="popup-note">${s[4]}</div>` : ''}
+        <div class="popup-coords">${s[2]}, ${s[3]}</div>
+      `);
+      marker.on('click', () => focusStop(di, si));
+      markers.push(marker);
+    });
+  }
+
+  dayLayers.push(layer);
+  stopMarkers.push(markers);
+});
+
+function setMapButtonActive(key) {
+  ['cq', 'cd', 'all'].forEach((k) => {
+    const btn = document.getElementById(`btn-${k}`);
+    if (btn) btn.classList.toggle('active', k === key);
+  });
+}
+
+function clearSelection() {
+  cards.forEach((c) => {
+    c.classList.remove('active');
+    c.querySelectorAll('.stop').forEach((li) => li.classList.remove('selected'));
+  });
+}
+
+function showDayLayer(i) {
+  dayLayers.forEach((layer) => {
+    if (map.hasLayer(layer)) map.removeLayer(layer);
+  });
+  if (map.hasLayer(intercityLine)) map.removeLayer(intercityLine);
+  if (dayLayers[i].getLayers().length) dayLayers[i].addTo(map);
+  if (i === 4) intercityLine.addTo(map);
+}
+
+function focusDay(i) {
+  clearSelection();
+  cards[i].classList.add('active');
+  showDayLayer(i);
+  const layer = dayLayers[i];
+  if (layer.getLayers().length) {
+    map.fitBounds(layer.getBounds(), { padding: [70, 70], maxZoom: 15, animate: true });
+    setMapButtonActive(days[i].region === 'cd' ? 'cd' : 'cq');
+  } else if (i === 4) {
+    map.fitBounds(BOUNDS.all, { padding: [60, 60], animate: true });
+    setMapButtonActive('all');
+  }
+}
+
+function focusStop(di, si) {
+  clearSelection();
+  cards[di].classList.add('active');
+  showDayLayer(di);
+  const li = cards[di].querySelectorAll('.stop')[si];
+  if (li) {
+    li.classList.add('selected');
+    li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  const marker = stopMarkers[di][si];
+  if (!marker) return;
+  setMapButtonActive(days[di].region === 'cd' ? 'cd' : 'cq');
+  map.flyTo(marker.getLatLng(), 16, { duration: 0.55 });
+  setTimeout(() => marker.openPopup(), 580);
+}
+
+// Region filter tabs in sidebar
+document.querySelectorAll('.city-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const filter = tab.dataset.filter;
+    document.querySelectorAll('.city-tab').forEach((t) => {
+      const isActive = t === tab;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    cards.forEach((card) => {
+      const region = card.dataset.region;
+      const show = filter === 'all' || region === filter || region === 'transit';
+      card.classList.toggle('is-hidden', !show);
+    });
+    const firstDay = filter === 'cd' ? 5 : 1;
+    showDayLayer(filter === 'all' ? 1 : firstDay);
+    map.fitBounds(BOUNDS[filter], { padding: [45, 45], animate: true });
+    setMapButtonActive(filter);
+  });
+});
+
+// Map view buttons
+document.getElementById('btn-cq').addEventListener('click', () => {
+  focusDay(1);
+});
+document.getElementById('btn-cd').addEventListener('click', () => {
+  focusDay(5);
+});
+document.getElementById('btn-all').addEventListener('click', () => {
+  showDayLayer(1);
+  map.fitBounds(BOUNDS.all, { padding: [45, 45], animate: true });
+  setMapButtonActive('all');
+});
+
+// Start with the first full sightseeing day so pins and route are easy to read.
+focusDay(1);
+</script>
+</body>
+</html>
