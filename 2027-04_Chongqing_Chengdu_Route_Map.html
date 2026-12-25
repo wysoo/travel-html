@@ -995,7 +995,7 @@ days.forEach((d, di) => {
         <div class="popup-meta">${d.date} · 第 ${si + 1} 站</div>
         <div class="popup-title">${s[0]}</div>
         <div class="popup-en">${s[1]}</div>
-        ${s[4] ? `<div class="popup-note">${s[4]}</div>` : ''}
+        ${s[4] ? `<div class="popup-note">${formatStopNote(s[4])}</div>` : ''}
         <div class="popup-coords">${s[2]}, ${s[3]}</div>
       `);
       marker.on('click', () => focusStop(di, si));
