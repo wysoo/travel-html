@@ -448,6 +448,66 @@
     transform: scale(1.12);
   }
 
+  .hotel-pin {
+    width: 31px;
+    height: 31px;
+    border: 2px solid #fff;
+    border-radius: 9px;
+    background: #7952a0;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.3);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .hotel-options {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #ded4e8;
+    border-radius: var(--radius-md);
+    background: #faf7fc;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .hotel-options h3 {
+    margin: 0 0 6px;
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  .hotel-options p { margin: 0 0 7px; }
+  .hotel-options p:last-child { margin-bottom: 0; }
+  .hotel-options a { color: #624080; }
+
+  .hotel-choice {
+    display: block;
+    width: 100%;
+    margin: 0 0 6px;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .hotel-choice:hover,
+  .hotel-choice:focus-visible {
+    border-color: #ded4e8;
+    background: #fff;
+    outline: none;
+  }
+
+  .hotel-choice:last-of-type { margin-bottom: 7px; }
+
   .leaflet-popup-content-wrapper {
     border-radius: 12px;
     box-shadow: var(--shadow-md);
@@ -655,14 +715,30 @@
 
       <section class="route-notes">
         <h3>路线说明</h3>
-        <p>城市标签展示相关日期的路线，选择日期卡片后地图只显示当天路线。地图线为顺序示意，直线连接不代表实际道路。距离按景点入口和常见街道路线估算；酒店到首站暂按重庆解放碑、成都春熙路周边估算。重庆步行会受坡道、台阶和入口影响。交通时间不含游览时间，清明、晚高峰、下雨和叫车等待会延长行程。酒店和具体车次待定。</p>
+        <p>城市标签展示相关日期的路线，选择日期卡片后地图只显示当天路线。地图线为顺序示意，直线连接不代表实际道路。距离按景点入口和常见街道路线估算；酒店到首站暂按重庆解放碑、成都春熙路周边估算。若选用H1宽窄巷子附近的成都酒店，需重新核对酒店往返路线和时间。重庆步行会受坡道、台阶和入口影响。交通时间不含游览时间，清明、晚高峰、下雨和叫车等待会延长行程。酒店和具体车次待定。</p>
         <p>4月5日是清明假期最后一天，重庆至九寨沟为长途转场。去程经成都东与黄龙九寨站，再搭约2小时接驳至漳扎镇；接驳车次与高铁必须留出缓冲。</p>
         <p>建议游览时长只计算景点内停留，不含往返交通、排队与用餐。票价为当前参考，2027价格和开放安排需复核；九寨沟2026年4月旺季参考为门票¥190＋观光车¥90，另有自愿保险¥10。</p>
-        <p>地图使用 Humanitarian · light 底图。</p>
         <div class="legend-line">
           <span class="legend-item"><span class="legend-dash"></span>跨城交通示意（直线，非实际铁路／公路走向）</span>
         </div>
         <p style="margin-top:8px;"><b>交通标识：</b>🚶步行　🚇地铁　🚄高铁　🚕打车／网约车　❔待确认</p>
+        <section class="hotel-options" aria-label="Temporary Chongqing hotel candidates">
+          <h3>重庆住宿候选 · 临时标记</h3>
+          <button class="hotel-choice" type="button" data-hotel-id="H2"><b>H2 SENSE SCENE 三时森印酒店</b> · 解放碑都市广场A座12楼；洪崖洞约470米，临江门地铁站约220米。评分9.6（4,466条），有洗衣服务；部分评论提及大堂台阶。</button>
+          <button class="hotel-choice" type="button" data-hotel-id="H3"><b>H3 宜尚酒店（解放碑步行街洪崖洞店）</b> · 民族路166号9楼；洪崖洞约360米。评分9.5（1,035条），有免费洗衣房和健身房；部分评论提及电梯等候。</button>
+          <p>链接设为2027/4/2–5、6成人、3间房。均未预订，房价、早餐包含情况和取消规则待核实。地图坐标为附近估算。</p>
+        </section>
+        <section class="hotel-options" aria-label="Temporary Jiuzhaigou hotel candidates">
+          <h3>九寨沟住宿候选 · 临时标记</h3>
+          <button class="hotel-choice" type="button" data-hotel-id="H5"><b>H5 维也纳国际酒店（游客中心藏王广场店）</b> · 彭丰村一组7号；评分9.8（284条），有免费接驳服务，需确认景区接送时间。</button>
+          <p>链接设为2027/4/5–7、6成人、3间房。均未预订，房价和取消规则待核实。标记仅表示附近区域，需确认酒店入口。</p>
+        </section>
+        <section class="hotel-options" aria-label="Temporary Chengdu hotel candidates">
+          <h3>成都住宿候选 · 临时标记</h3>
+          <button class="hotel-choice" type="button" data-hotel-id="H1"><b>H1 时光漫步S酒店</b> · 青羊区／蜀华街；宽窄巷子约650米、人民公园地铁站约440米。更贴近4/9古街与公园安排。Trip.com评分9.7（2,816条）；页面显示洗衣、夜宵等服务，部分接送另收费。所给链接未显示房价。</button>
+          <button class="hotel-choice" type="button" data-hotel-id="H4"><b>H4 雅斯特酒店（成都春熙路太古里店）</b> · 锦江区／红星路三段8号；IFS约170米、太古里约430米。Trip.com评分9.4（1,822条）。</button>
+          <p>所有链接统一设为2027/4/7–10、6成人、3间房。当前候选均为临时比较，未预订；请在预订页核实房型、总价与取消规则。H1和H4地图坐标为地址附近估算。</p>
+        </section>
       </section>
     </div>
   </aside>
@@ -853,6 +929,60 @@ const intercityLine = L.polyline([[29.503, 106.457], [30.630, 104.084], [32.811,
   dashArray: '7 7'
 });
 
+const hotelLayer = L.featureGroup();
+const cqHotelLayer = L.featureGroup();
+const jzgHotelLayer = L.featureGroup();
+const hotelMarkers = new Map();
+const hotelCandidates = [
+  {
+    id: 'H5', region: 'jzg', name: '维也纳国际酒店（九寨沟景区游客中心藏王广场店）', en: 'Vienna International Hotel',
+    lat: 33.260, lon: 103.918,
+    note: '临时候选 · 漳扎镇彭丰村一组7号。评分9.8（284条）；有免费接驳，需确认时间及人数。早餐每位成人¥48。总价和取消规则待核实。',
+    url: 'https://sg.trip.com/hotels/detail/?cityEnName=Jiuzhaigou&cityId=91&hotelId=136208586&checkIn=2027-04-05&checkOut=2027-04-07&adult=6&children=0&crn=3&curr=SGD&locale=en-SG'
+  },
+  {
+    id: 'H2', region: 'cq', name: '三时森印酒店（重庆解放碑步行街洪崖洞店）', en: 'SENSE SCENE Sanshi Senyin Hotel',
+    lat: 29.5590, lon: 106.5755,
+    note: '临时候选 · 都市广场A座12楼；临江门地铁约220米，洪崖洞约470米。评分9.6（4,466条）。无加床；早餐每位成人¥39。总价及取消规则待核实。',
+    url: 'https://sg.trip.com/hotels/detail/?cityEnName=Chongqing&cityId=4&hotelId=119754661&checkIn=2027-04-02&checkOut=2027-04-05&adult=6&children=0&crn=3&curr=SGD&locale=en-SG'
+  },
+  {
+    id: 'H3', region: 'cq', name: '宜尚酒店（重庆解放碑步行街洪崖洞店）', en: 'Echarm Hotel',
+    lat: 29.5585, lon: 106.5750,
+    note: '临时候选 · 民族路166号9楼；洪崖洞约360米。评分9.5（1,035条）。加床规则因房型而异；早餐每位成人¥38。总价及取消规则待核实。',
+    url: 'https://sg.trip.com/hotels/detail/?cityEnName=Chongqing&cityId=4&hotelId=133402292&checkIn=2027-04-02&checkOut=2027-04-05&adult=6&children=0&crn=3&curr=SGD&locale=en-SG'
+  },
+  {
+    id: 'H1', name: '时光漫步S酒店', en: 'Nostalgia S Hotel',
+    lat: 30.6650, lon: 104.0550,
+    note: '临时候选 · 青羊区蜀华街59号；宽窄巷子约650米、人民公园地铁站约440米。评分9.7（2,816条）。所给链接未显示房价。',
+    url: 'https://hk.trip.com/hotels/w/detail/?cityid=28&hotelid=75410549&checkin=2027-04-07&checkout=2027-04-10&crn=3&adult=6&children=0&curr=SGD&locale=en-HK&fromShare=TripH5Detail&linkhub_token=sl_3Fbjl6f6iX2'
+  },
+  {
+    id: 'H4', name: '雅斯特酒店（成都春熙路太古里店）', en: 'Yeste Hotel (Chengdu Chunxi Road Taikoo Li)',
+    lat: 30.6570, lon: 104.0845,
+    note: '临时候选 · 锦江区红星路三段8号；IFS约170米、太古里约430米。Trip.com评分9.4（1,822条）。链接设为2027/4/7–10、6成人、3间房；总价和取消规则需在预订页确认。坐标按地址附近估算。',
+    url: 'https://my.trip.com/hotels/detail/?cityEnName=Chengdu&cityId=28&hotelId=1816480&checkIn=2027-04-07&checkOut=2027-04-10&adult=6&children=0&crn=3&curr=SGD&locale=en-MY'
+  }
+];
+hotelCandidates.forEach((hotel) => {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="hotel-pin">${hotel.id}</div>`,
+    iconSize: [31, 31],
+    iconAnchor: [15, 15]
+  });
+  const marker = L.marker([hotel.lat, hotel.lon], { icon }).addTo(hotel.region === 'cq' ? cqHotelLayer : hotel.region === 'jzg' ? jzgHotelLayer : hotelLayer).bindPopup(`
+    <div class="popup-meta">${hotel.region === 'cq' ? '重庆' : hotel.region === 'jzg' ? '九寨沟' : '成都'}住宿候选 · 临时标记</div>
+    <div class="popup-title">${hotel.name}</div>
+    <div class="popup-en">${hotel.en}</div>
+    <div class="popup-note">${hotel.note}</div>
+    <div class="popup-note"><a href="${hotel.url}" target="_blank" rel="noopener noreferrer">查看 Trip.com 房源</a></div>
+    <div class="popup-coords">地址附近估算坐标：${hotel.lat}, ${hotel.lon}</div>
+  `);
+  hotelMarkers.set(hotel.id, marker);
+});
+
 const daysEl = document.getElementById('days');
 const cards = [];
 const dayLayers = [];
@@ -996,7 +1126,14 @@ function showDayLayer(i) {
     if (map.hasLayer(layer)) map.removeLayer(layer);
   });
   if (map.hasLayer(intercityLine)) map.removeLayer(intercityLine);
+  if (map.hasLayer(hotelLayer)) map.removeLayer(hotelLayer);
+  if (map.hasLayer(cqHotelLayer)) map.removeLayer(cqHotelLayer);
+  if (map.hasLayer(jzgHotelLayer)) map.removeLayer(jzgHotelLayer);
   if (dayLayers[i].getLayers().length) dayLayers[i].addTo(map);
+  const day = days[i];
+  if (day.region === 'jzg' || (day.region === 'transit' && (day.showFor || []).includes('jzg'))) jzgHotelLayer.addTo(map);
+  if (day.region === 'cq' || (day.region === 'transit' && (day.showFor || []).includes('cq'))) cqHotelLayer.addTo(map);
+  if (day.region === 'cd' || (day.region === 'transit' && (day.showFor || []).includes('cd'))) hotelLayer.addTo(map);
   if (i === 3 || i === 5) intercityLine.addTo(map);
 }
 
@@ -1005,6 +1142,9 @@ function showRegionLayers(filter) {
     if (map.hasLayer(layer)) map.removeLayer(layer);
   });
   if (map.hasLayer(intercityLine)) map.removeLayer(intercityLine);
+  if (map.hasLayer(hotelLayer)) map.removeLayer(hotelLayer);
+  if (map.hasLayer(cqHotelLayer)) map.removeLayer(cqHotelLayer);
+  if (map.hasLayer(jzgHotelLayer)) map.removeLayer(jzgHotelLayer);
 
   days.forEach((day, index) => {
     const isInRegion = filter === 'all'
@@ -1016,6 +1156,9 @@ function showRegionLayers(filter) {
   if (filter === 'all' || days.some((day) => day.region === 'transit' && day.showFor.includes(filter))) {
     intercityLine.addTo(map);
   }
+  if (filter === 'all' || filter === 'cd') hotelLayer.addTo(map);
+  if (filter === 'all' || filter === 'cq') cqHotelLayer.addTo(map);
+  if (filter === 'all' || filter === 'jzg') jzgHotelLayer.addTo(map);
 }
 
 function focusDay(i) {
@@ -1044,6 +1187,32 @@ function focusStop(di, si) {
   map.flyTo(marker.getLatLng(), 16, { duration: 0.55 });
   setTimeout(() => marker.openPopup(), 580);
 }
+
+function focusHotel(hotelId) {
+  const hotel = hotelCandidates.find((candidate) => candidate.id === hotelId);
+  const marker = hotelMarkers.get(hotelId);
+  if (!hotel || !marker) return;
+
+  const regionFilter = hotel.region || 'cd';
+  document.querySelectorAll('.city-tab').forEach((tab) => {
+    const isActive = tab.dataset.filter === regionFilter;
+    tab.classList.toggle('active', isActive);
+    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+  cards.forEach((card) => {
+    const region = card.dataset.region;
+    const includesRegion = region === 'transit' && card.dataset.showFor.split(',').includes(regionFilter);
+    card.classList.toggle('is-hidden', region !== regionFilter && !includesRegion);
+  });
+  clearSelection();
+  showRegionLayers(regionFilter);
+  map.flyTo([hotel.lat, hotel.lon], 16, { duration: 0.55 });
+  setTimeout(() => marker.openPopup(), 580);
+}
+
+document.querySelectorAll('.hotel-choice').forEach((choice) => {
+  choice.addEventListener('click', () => focusHotel(choice.dataset.hotelId));
+});
 
 // Region filter tabs in sidebar
 document.querySelectorAll('.city-tab').forEach((tab) => {
