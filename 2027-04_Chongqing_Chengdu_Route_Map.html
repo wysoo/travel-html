@@ -620,6 +620,7 @@
     .leg-mode {
       font-size: 10px;
     }
+
   }
 
   @media (max-width: 420px) {
@@ -1094,9 +1095,8 @@ document.querySelectorAll('.city-tab').forEach((tab) => {
   });
 });
 
-// Start in the same all-routes state as the selected itinerary tab.
-showRegionLayers('all');
-map.fitBounds(BOUNDS.all, { padding: [45, 45] });
+// Start with a focused Chongqing sightseeing route.
+focusDay(1);
 </script>
 </body>
 </html>
