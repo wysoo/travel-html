@@ -329,6 +329,22 @@
     margin-top: 2px;
   }
 
+  .fee-tag {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: baseline;
+    margin-right: 7px;
+    padding: 1px 7px;
+    border: 1px solid #d5e4dc;
+    border-radius: 999px;
+    background: #edf5f0;
+    color: #315b48;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
   .transit {
     margin-top: 10px;
     padding-top: 10px;
@@ -410,44 +426,6 @@
   /* Subtle desaturation so route lines and markers read cleanly */
   .leaflet-tile-pane {
     filter: saturate(0.72) contrast(0.96) brightness(1.02);
-  }
-
-  .map-controls {
-    position: absolute;
-    z-index: 500;
-    top: 16px;
-    right: 16px;
-    display: flex;
-    gap: 3px;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(8px);
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    box-shadow: var(--shadow-md);
-  }
-
-  .map-controls button {
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    padding: 7px 13px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink-secondary);
-    cursor: pointer;
-    transition: background-color 0.14s, color 0.14s;
-  }
-
-  .map-controls button:hover {
-    background: var(--bg);
-    color: var(--ink);
-  }
-
-  .map-controls button.active {
-    background: var(--accent);
-    color: #fff;
   }
 
   /* Custom Leaflet markers & popups */
@@ -605,18 +583,52 @@
       padding: 14px 12px 32px;
     }
 
-    .map-controls {
-      top: 8px;
-      right: 8px;
-      gap: 2px;
-      padding: 3px;
+    .subtitle {
+      font-size: 12px;
+      line-height: 1.4;
     }
 
-    .map-controls button {
-      min-height: 36px;
-      padding: 5px 7px;
-      font-size: 11.5px;
+    .day {
+      padding: 13px 14px;
     }
+
+    .day-title {
+      font-size: 13px;
+    }
+
+    .day-date {
+      font-size: 11px;
+    }
+
+    .stop-name {
+      font-size: 12.5px;
+    }
+
+    .stop-en {
+      font-size: 10.5px;
+    }
+
+    .stop-note,
+    .transit {
+      font-size: 11px;
+    }
+
+    .leg {
+      font-size: 10.5px;
+    }
+
+    .leg-mode {
+      font-size: 10px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .side-header h1 { font-size: 17px; }
+    .date-range { font-size: 11px; }
+    .city-tab { font-size: 11px; }
+    .stop-en { display: block; margin: 1px 0 0; }
+    .stop-note, .transit { font-size: 10.5px; }
+    .leg-meta { font-size: 10px; }
   }
 </style>
 </head>
@@ -656,12 +668,6 @@
 
   <main class="mapbox">
     <div id="map"></div>
-    <div class="map-controls" aria-label="地图视角切换">
-      <button type="button" id="btn-cq" class="active">重庆</button>
-      <button type="button" id="btn-jzg">九寨沟</button>
-      <button type="button" id="btn-cd">成都</button>
-      <button type="button" id="btn-all">全览</button>
-    </div>
   </main>
 </div>
 
@@ -874,6 +880,13 @@ const cards = [];
 const dayLayers = [];
 const stopMarkers = [];
 
+function formatStopNote(note) {
+  const match = note.match(/^(通常免费|免费进入|免费)(?:[；;]\s*)?/);
+  if (!match) return note;
+  const remainder = note.slice(match[0].length).trim();
+  return `<span class="fee-tag">${match[1] === '免费进入' ? '免费' : match[1]}</span>${remainder}`;
+}
+
 days.forEach((d, di) => {
   const card = document.createElement('section');
   card.className = 'day';
@@ -906,7 +919,7 @@ days.forEach((d, di) => {
         <span class="stop-num" style="background:${d.color}">${si + 1}</span>
         <div class="stop-body">
           <div class="stop-name">${s[0]}<span class="stop-en">${s[1]}</span></div>
-          ${s[4] ? `<div class="stop-note">${s[4]}</div>` : ''}
+          ${s[4] ? `<div class="stop-note">${formatStopNote(s[4])}</div>` : ''}
         </div>
       `;
       li.addEventListener('click', (e) => {
@@ -993,13 +1006,6 @@ days.forEach((d, di) => {
   stopMarkers.push(markers);
 });
 
-function setMapButtonActive(key) {
-  ['cq', 'jzg', 'cd', 'all'].forEach((k) => {
-    const btn = document.getElementById(`btn-${k}`);
-    if (btn) btn.classList.toggle('active', k === key);
-  });
-}
-
 function clearSelection() {
   cards.forEach((c) => {
     c.classList.remove('active');
@@ -1041,10 +1047,8 @@ function focusDay(i) {
   const layer = dayLayers[i];
   if (layer.getLayers().length) {
     map.fitBounds(layer.getBounds(), { padding: [70, 70], maxZoom: 15, animate: true });
-    setMapButtonActive(['cq', 'jzg', 'cd'].includes(days[i].region) ? days[i].region : 'all');
-  } else if (i === 3 || i === 5 || i === 6) {
+  } else if (i === 3 || i === 5) {
     map.fitBounds(BOUNDS.all, { padding: [60, 60], animate: true });
-    setMapButtonActive('all');
   }
 }
 
@@ -1059,7 +1063,6 @@ function focusStop(di, si) {
   }
   const marker = stopMarkers[di][si];
   if (!marker) return;
-  setMapButtonActive(['cq', 'jzg', 'cd'].includes(days[di].region) ? days[di].region : 'all');
   map.flyTo(marker.getLatLng(), 16, { duration: 0.55 });
   setTimeout(() => marker.openPopup(), 580);
 }
@@ -1088,28 +1091,12 @@ document.querySelectorAll('.city-tab').forEach((tab) => {
     } else {
       map.fitBounds(BOUNDS[filter], { padding: [45, 45], animate: true });
     }
-    setMapButtonActive(filter);
   });
 });
 
-// Map view buttons
-document.getElementById('btn-cq').addEventListener('click', () => {
-  focusDay(1);
-});
-document.getElementById('btn-jzg').addEventListener('click', () => {
-  focusDay(5);
-});
-document.getElementById('btn-cd').addEventListener('click', () => {
-  focusDay(7);
-});
-document.getElementById('btn-all').addEventListener('click', () => {
-  showDayLayer(1);
-  map.fitBounds(BOUNDS.all, { padding: [45, 45], animate: true });
-  setMapButtonActive('all');
-});
-
-// Start with the first full sightseeing day so pins and route are easy to read.
-focusDay(1);
+// Start in the same all-routes state as the selected itinerary tab.
+showRegionLayers('all');
+map.fitBounds(BOUNDS.all, { padding: [45, 45] });
 </script>
 </body>
 </html>
