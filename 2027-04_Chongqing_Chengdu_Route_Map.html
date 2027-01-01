@@ -1422,6 +1422,34 @@ function focusHotel(hotelId) {
   setTimeout(() => marker.openPopup(), 580);
 }
 
+function zoomToFoodWithNearestStop(food, region, marker) {
+  const foodLatLng = L.latLng(food.lat, food.lon);
+  let nearest = null;
+  let minDist = Infinity;
+
+  days.forEach((day) => {
+    const matchesRegion = day.region === region
+      || (day.region === 'transit' && (day.showFor || []).includes(region));
+    if (!matchesRegion || !Array.isArray(day.stops)) return;
+    day.stops.forEach((stop) => {
+      const stopLatLng = L.latLng(stop[2], stop[3]);
+      const dist = foodLatLng.distanceTo(stopLatLng);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = stopLatLng;
+      }
+    });
+  });
+
+  if (nearest) {
+    const bounds = L.latLngBounds([foodLatLng, nearest]);
+    map.flyToBounds(bounds, { padding: [90, 90], maxZoom: 15, duration: 0.55 });
+  } else {
+    map.flyTo(foodLatLng, 15, { duration: 0.55 });
+  }
+  setTimeout(() => marker.openPopup(), 580);
+}
+
 function focusFood(foodId) {
   const food = foodCandidates.find((candidate) => candidate.id === foodId);
   const marker = foodMarkers.get(foodId);
@@ -1439,8 +1467,7 @@ function focusFood(foodId) {
   });
   clearSelection();
   showRegionLayers('cq');
-  map.flyTo([food.lat, food.lon], 15, { duration: 0.55 });
-  setTimeout(() => marker.openPopup(), 580);
+  zoomToFoodWithNearestStop(food, 'cq', marker);
 }
 
 document.querySelectorAll('.hotel-choice[data-hotel-id]').forEach((choice) => {
@@ -1467,8 +1494,7 @@ function focusCdFood(foodId) {
   });
   clearSelection();
   showRegionLayers('cd');
-  map.flyTo([food.lat, food.lon], 15, { duration: 0.55 });
-  setTimeout(() => marker.openPopup(), 580);
+  zoomToFoodWithNearestStop(food, 'cd', marker);
 }
 
 document.querySelectorAll('.cd-food-choice[data-cd-food-id]').forEach((choice) => {
@@ -1492,8 +1518,7 @@ function focusJzgFood(foodId) {
   });
   clearSelection();
   showRegionLayers('jzg');
-  map.flyTo([food.lat, food.lon], 15, { duration: 0.55 });
-  setTimeout(() => marker.openPopup(), 580);
+  zoomToFoodWithNearestStop(food, 'jzg', marker);
 }
 
 document.querySelectorAll('.jzg-food-choice[data-jzg-food-id]').forEach((choice) => {
