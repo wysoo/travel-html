@@ -121,6 +121,40 @@
     box-shadow: var(--shadow-sm);
   }
 
+  .view-tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .view-tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .view-tab:hover {
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+
+  .view-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .view-hidden {
+    display: none !important;
+  }
+
   .side-scroll {
     flex: 1;
     overflow-y: auto;
@@ -726,6 +760,11 @@
       <button type="button" class="city-tab" data-filter="cq" role="tab" aria-selected="false">重庆 · 4/2–5</button>
         <button type="button" class="city-tab" data-filter="jzg" role="tab" aria-selected="false">九寨沟 · 4/5–7</button>
         <button type="button" class="city-tab" data-filter="cd" role="tab" aria-selected="false">成都 · 4/7–10</button>
+      </div>
+      <div class="view-tabs" role="tablist" aria-label="切换视图">
+        <button type="button" class="view-tab active" data-view="itinerary" role="tab" aria-selected="true">行程路线</button>
+        <button type="button" class="view-tab" data-view="food" role="tab" aria-selected="false">待定美食 (28)</button>
+        <button type="button" class="view-tab" data-view="hotel" role="tab" aria-selected="false">住宿候选 (5)</button>
       </div>
     </header>
 
@@ -1486,6 +1525,57 @@ document.querySelectorAll('.city-tab').forEach((tab) => {
     }
   });
 });
+
+// View tabs: switch between itinerary, pending food, and hotel candidates
+const sideScrollEl = document.querySelector('.side-scroll');
+const routeNotesEl = document.querySelector('.route-notes');
+const candidatePanelEl = document.createElement('div');
+candidatePanelEl.id = 'candidate-panel';
+if (sideScrollEl) sideScrollEl.insertBefore(candidatePanelEl, routeNotesEl || null);
+
+const candidateSections = Array.from(document.querySelectorAll('.hotel-options')).map((el) => {
+  const label = (el.getAttribute('aria-label') || '').toLowerCase();
+  const kind = label.includes('food') ? 'food' : 'hotel';
+  const region = label.includes('chongqing') ? 'cq' : label.includes('jiuzhaigou') ? 'jzg' : 'cd';
+  candidatePanelEl.appendChild(el);
+  return { el, kind, region };
+});
+
+let currentView = 'itinerary';
+let currentCityFilter = 'all';
+
+function applyView(view, cityFilter) {
+  currentView = view;
+  if (cityFilter) currentCityFilter = cityFilter;
+
+  document.querySelectorAll('.view-tab').forEach((tab) => {
+    const isActive = tab.dataset.view === currentView;
+    tab.classList.toggle('active', isActive);
+    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+
+  if (daysEl) daysEl.classList.toggle('view-hidden', currentView !== 'itinerary');
+  if (routeNotesEl) routeNotesEl.classList.toggle('view-hidden', currentView !== 'itinerary');
+  candidatePanelEl.classList.toggle('view-hidden', currentView === 'itinerary');
+
+  candidateSections.forEach(({ el, kind, region }) => {
+    const matchesKind = kind === currentView;
+    const matchesCity = currentCityFilter === 'all' || region === currentCityFilter;
+    el.classList.toggle('view-hidden', !(matchesKind && matchesCity));
+  });
+
+  if (sideScrollEl) sideScrollEl.scrollTop = 0;
+}
+
+document.querySelectorAll('.view-tab').forEach((tab) => {
+  tab.addEventListener('click', () => applyView(tab.dataset.view));
+});
+
+document.querySelectorAll('.city-tab').forEach((tab) => {
+  tab.addEventListener('click', () => applyView(currentView, tab.dataset.filter));
+});
+
+applyView('itinerary', 'all');
 
 // Start with a focused Chongqing sightseeing route.
 focusDay(1);
